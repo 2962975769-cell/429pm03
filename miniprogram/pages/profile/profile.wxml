@@ -1,0 +1,76 @@
+<view class="container">
+  <view class="profile-header">
+    <view class="header-bg"></view>
+    <view class="header-content">
+      <view class="avatar-wrapper">
+        <image 
+          class="avatar" 
+          src="{{userInfo.avatar_url || '/assets/default-avatar.png'}}" 
+          mode="aspectFill"
+        />
+      </view>
+      <view class="user-info">
+        <view class="nickname">{{userInfo.nickname || '微信用户'}}</view>
+        <view class="user-id">ID: {{userInfo.id || '-'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-section">
+    <view class="stat-card" bindtap="goToCapsules" data-filter="sent">
+      <view class="stat-number">{{stats.sent}}</view>
+      <view class="stat-label">已寄出</view>
+    </view>
+    <view class="stat-card" bindtap="goToCapsules" data-filter="received">
+      <view class="stat-number">{{stats.received}}</view>
+      <view class="stat-label">待接收</view>
+    </view>
+    <view class="stat-card" bindtap="goToCapsules" data-filter="unlocked">
+      <view class="stat-number">{{stats.unlocked}}</view>
+      <view class="stat-label">已解锁</view>
+    </view>
+  </view>
+
+  <view class="menu-section">
+    <view class="menu-item" bindtap="checkLocationTrigger">
+      <view class="menu-icon">📍</view>
+      <view class="menu-content">
+        <view class="menu-title">位置触发检查</view>
+        <view class="menu-desc">手动检查当前位置是否触发解锁</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <view class="menu-item" bindtap="updateUserInfo">
+      <view class="menu-icon">✏️</view>
+      <view class="menu-content">
+        <view class="menu-title">编辑资料</view>
+        <view class="menu-desc">修改昵称和头像</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <view class="menu-item" bindtap="showAbout">
+      <view class="menu-icon">ℹ️</view>
+      <view class="menu-content">
+        <view class="menu-title">关于回声胶囊</view>
+        <view class="menu-desc">版本 1.0.0</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+    
+    <view class="menu-item" bindtap="feedback">
+      <view class="menu-icon">💬</view>
+      <view class="menu-content">
+        <view class="menu-title">意见反馈</view>
+        <view class="menu-desc">帮助我们做得更好</view>
+      </view>
+      <view class="menu-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="footer-section">
+    <view class="footer-text">每一次回忆的重逢，都值得被期待</view>
+    <view class="footer-logo">✨ 回声胶囊</view>
+  </view>
+</view>

@@ -1,0 +1,114 @@
+<view class="container">
+  <view class="header">
+    <view class="greeting">
+      <text class="greeting-text">{{greeting}}</text>
+      <text class="date-text">{{today}}</text>
+    </view>
+  </view>
+
+  <view class="stats-row">
+    <view class="stat-item">
+      <text class="stat-number">{{stats.total}}</text>
+      <text class="stat-label">胶囊总数</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-number stat-sealed">{{stats.sealed}}</text>
+      <text class="stat-label">等待开启</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-number stat-unlocked">{{stats.unlocked}}</text>
+      <text class="stat-label">已解锁</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">{{activeTab === 'sent' ? '我寄出的' : '寄给我的'}}</text>
+      <view class="tab-btns">
+        <view 
+          class="tab-btn {{activeTab === 'sent' ? 'active' : ''}}" 
+          bindtap="switchTab" 
+          data-tab="sent"
+        >寄出</view>
+        <view 
+          class="tab-btn {{activeTab === 'received' ? 'active' : ''}}" 
+          bindtap="switchTab" 
+          data-tab="received"
+        >收到</view>
+      </view>
+    </view>
+
+    <view class="filter-bar">
+      <view 
+        class="filter-item {{currentFilter === 'all' ? 'active' : ''}}" 
+        bindtap="filterCapsules" 
+        data-filter="all"
+      >全部</view>
+      <view 
+        class="filter-item {{currentFilter === 'sealed' ? 'active' : ''}}" 
+        bindtap="filterCapsules" 
+        data-filter="sealed"
+      >封存中</view>
+      <view 
+        class="filter-item {{currentFilter === 'unlocked' ? 'active' : ''}}" 
+        bindtap="filterCapsules" 
+        data-filter="unlocked"
+      >已解锁</view>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-container">
+      <view class="loading-text">加载中...</view>
+    </view>
+
+    <view wx:elif="{{capsules.length === 0}}" class="empty-state">
+      <view class="empty-icon">💌</view>
+      <text class="empty-text">{{activeTab === 'sent' ? '还没有寄出任何胶囊' : '还没有收到任何胶囊'}}</text>
+      <view class="btn-primary mt-30" wx:if="{{activeTab === 'sent'}}" bindtap="goToCreate">
+        封存第一份记忆
+      </view>
+    </view>
+
+    <view wx:else class="capsule-list">
+      <view 
+        class="capsule-item {{item.status === 'unlocked' ? 'unlocked' : 'sealed'}}" 
+        wx:for="{{capsules}}" 
+        wx:key="id"
+        bindtap="viewCapsule" 
+        data-id="{{item.id}}"
+      >
+        <view class="capsule-icon">
+          <text wx:if="{{item.status === 'unlocked'}}">📬</text>
+          <text wx:elif="{{item.status === 'sealed'}}">🔒</text>
+          <text wx:else>📭</text>
+        </view>
+        
+        <view class="capsule-content">
+          <view class="capsule-header">
+            <text class="capsule-title">{{item.title}}</text>
+            <view class="capsule-status">
+              <text wx:if="{{item.status === 'unlocked'}}" class="tag tag-success">已解锁</text>
+              <text wx:elif="{{item.status === 'sealed'}}" class="tag tag-warning">封存中</text>
+              <text wx:else class="tag tag-danger">已过期</text>
+            </view>
+          </view>
+          
+          <view class="capsule-desc" wx:if="{{item.description}}">
+            {{item.description}}
+          </view>
+          
+          <view class="capsule-meta">
+            <text class="meta-text">封存于 {{formatDate(item.created_at)}}</text>
+            <text class="meta-text" wx:if="{{item.unlock_at}}">解锁于 {{formatDate(item.unlock_at)}}</text>
+            <text class="meta-text" wx:if="{{item.recipient_name}}">致 {{item.recipient_name}}</text>
+          </view>
+        </view>
+        
+        <view class="capsule-arrow">
+          <text>›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

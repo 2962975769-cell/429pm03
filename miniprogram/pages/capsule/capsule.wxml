@@ -1,0 +1,159 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-text">加载中...</view>
+  </view>
+
+  <view wx:elif="{{!capsule.id}}" class="empty-state">
+    <view class="empty-icon">🔍</view>
+    <text class="empty-text">胶囊不存在或已被删除</text>
+  </view>
+
+  <view wx:else>
+    <view class="capsule-header {{capsule.status}}">
+      <view class="header-bg"></view>
+      <view class="header-content">
+        <view class="status-badge">
+          <text wx:if="{{capsule.status === 'sealed'}}">🔒 封存中</text>
+          <text wx:elif="{{capsule.status === 'unlocked'}}">📬 已解锁</text>
+          <text wx:else>📭 已过期</text>
+        </view>
+        <view class="capsule-title">{{capsule.title}}</view>
+        <view class="capsule-meta">
+          <view wx:if="{{capsule.recipient_name}}" class="meta-item">
+            <text class="meta-label">致</text>
+            <text class="meta-value">{{capsule.recipient_name}}</text>
+          </view>
+          <view class="meta-item">
+            <text class="meta-label">封存于</text>
+            <text class="meta-value">{{formatDateTime(capsule.created_at)}}</text>
+          </view>
+          <view wx:if="{{capsule.unlock_at}}" class="meta-item">
+            <text class="meta-label">解锁于</text>
+            <text class="meta-value">{{formatDateTime(capsule.unlock_at)}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="sealed-overlay" wx:if="{{capsule.status === 'sealed' && !isOwner}}">
+      <view class="overlay-content">
+        <view class="lock-icon">🔒</view>
+        <text class="overlay-title">这份记忆尚未解锁</text>
+        <text class="overlay-desc">等待那个特别的时刻，它会以最惊喜的方式与你相遇</text>
+        
+        <view class="trigger-hints" wx:if="{{triggers.length > 0}}">
+          <view class="hint-item" wx:for="{{triggers}}" wx:key="id">
+            <view class="hint-icon">
+              <text wx:if="{{item.trigger_type === 'date'}}">📅</text>
+              <text wx:elif="{{item.trigger_type === 'location'}}">📍</text>
+              <text wx:elif="{{item.trigger_type === 'weather'}}">🌧️</text>
+              <text wx:elif="{{item.trigger_type === 'steps'}}">👣</text>
+              <text wx:else>✨</text>
+            </view>
+            <view class="hint-text">
+              <text class="hint-type">{{getTriggerTypeName(item.trigger_type)}}</text>
+              <text class="hint-detail" wx:if="{{item.location_name}}">{{item.location_name}}</text>
+              <text class="hint-detail" wx:elif="{{item.target_date}}">{{formatDate(item.target_date)}}</text>
+              <text class="hint-detail" wx:elif="{{item.weather_condition}}">{{getWeatherName(item.weather_condition)}}</text>
+              <text class="hint-detail" wx:elif="{{item.steps_threshold}}">{{item.steps_threshold}} 步</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{capsule.status !== 'sealed' || isOwner}}">
+      <view class="content-section" wx:if="{{capsule.description}}">
+        <view class="section-title">
+          <text class="icon">💌</text>
+          <text>想说的话</text>
+        </view>
+        <view class="description-text">
+          {{capsule.description}}
+        </view>
+      </view>
+
+      <view class="content-section" wx:if="{{mediaList.length > 0}}">
+        <view class="section-title">
+          <text class="icon">📎</text>
+          <text>封存的记忆</text>
+        </view>
+        
+        <view class="media-list">
+          <view class="media-item" wx:for="{{mediaList}}" wx:key="id">
+            <view class="media-image" wx:if="{{item.media_type === 'image'}}" bindtap="previewImage" data-url="{{item.file_path}}">
+              <image src="{{item.file_path}}" mode="aspectFill" class="preview-img" />
+              <view class="image-overlay">
+                <text>点击查看</text>
+              </view>
+            </view>
+            
+            <view class="media-audio" wx:elif="{{item.media_type === 'audio'}}" bindtap="playAudio" data-index="{{index}}">
+              <view class="audio-icon {{playingIndex === index ? 'playing' : ''}}">
+                <text>{{playingIndex === index ? '⏸️' : '▶️'}}</text>
+              </view>
+              <view class="audio-info">
+                <text class="audio-name">{{item.file_name || '语音留言'}}</text>
+                <view class="audio-progress" wx:if="{{playingIndex === index}}">
+                  <view class="progress-bar">
+                    <view class="progress-fill" style="width: {{audioProgress}}%"></view>
+                  </view>
+                  <text class="audio-time">{{currentTime}}/{{item.duration}}s</text>
+                </view>
+                <text class="audio-duration" wx:else>{{item.duration}}s</text>
+              </view>
+            </view>
+            
+            <view class="media-text" wx:elif="{{item.media_type === 'text'}}">
+              <view class="text-icon">📄</view>
+              <view class="text-content">{{item.content}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="content-section" wx:if="{{triggers.length > 0}}">
+        <view class="section-title">
+          <text class="icon">⏰</text>
+          <text>解锁记录</text>
+        </view>
+        
+        <view class="trigger-list">
+          <view class="trigger-item" wx:for="{{triggers}}" wx:key="id">
+            <view class="trigger-icon">
+              <text wx:if="{{item.trigger_type === 'date'}}">📅</text>
+              <text wx:elif="{{item.trigger_type === 'location'}}">📍</text>
+              <text wx:elif="{{item.trigger_type === 'weather'}}">🌧️</text>
+              <text wx:elif="{{item.trigger_type === 'steps'}}">👣</text>
+              <text wx:else>✨</text>
+            </view>
+            <view class="trigger-info">
+              <text class="trigger-type">{{getTriggerTypeName(item.trigger_type)}}</text>
+              <text class="trigger-status" wx:if="{{item.triggered_at}}">已触发 - {{formatDateTime(item.triggered_at)}}</text>
+              <text class="trigger-status pending" wx:else>等待触发</text>
+              
+              <view class="trigger-detail" wx:if="{{item.location_name}}">
+                <text>📍 {{item.location_name}} ({{item.location_radius}}米范围内)</text>
+              </view>
+              <view class="trigger-detail" wx:elif="{{item.target_date}}">
+                <text>📅 {{formatDateTime(item.target_date)}}</text>
+              </view>
+              <view class="trigger-detail" wx:elif="{{item.weather_condition}}">
+                <text>🌤️ {{getWeatherName(item.weather_condition)}}</text>
+                <text wx:if="{{item.weather_time_start !== null}}"> ({{item.weather_time_start}}:00 - {{item.weather_time_end}}:00)</text>
+              </view>
+              <view class="trigger-detail" wx:elif="{{item.steps_threshold}}">
+                <text>👣 步数达到 {{item.steps_threshold}} 步</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="action-section" wx:if="{{isOwner && capsule.status === 'sealed'}}">
+        <view class="btn-outline" bindtap="editCapsule">编辑胶囊</view>
+        <view class="btn-danger" bindtap="deleteCapsule">删除胶囊</view>
+      </view>
+    </view>
+  </view>
+</view>
