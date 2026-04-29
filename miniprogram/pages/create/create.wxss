@@ -1,0 +1,398 @@
+.form-section {
+  background-color: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.section-title .icon {
+  font-size: 36rpx;
+  margin-right: 16rpx;
+}
+
+.section-title text {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.section-desc {
+  font-size: 24rpx;
+  color: #999;
+  margin-left: 16rpx;
+  font-weight: normal;
+}
+
+.form-item {
+  margin-bottom: 30rpx;
+  position: relative;
+}
+
+.form-item:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+.form-input {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx 30rpx;
+  font-size: 28rpx;
+  min-height: 88rpx;
+  box-sizing: border-box;
+}
+
+.form-textarea {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx 30rpx;
+  font-size: 28rpx;
+  min-height: 200rpx;
+  box-sizing: border-box;
+}
+
+.char-count {
+  font-size: 22rpx;
+  color: #ccc;
+  text-align: right;
+  margin-top: 10rpx;
+}
+
+.picker-value {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx 30rpx;
+  font-size: 28rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #333;
+}
+
+.picker-arrow {
+  color: #ccc;
+  font-size: 32rpx;
+}
+
+.media-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.media-item {
+  width: 200rpx;
+  height: 200rpx;
+  position: relative;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background-color: #f8f9fa;
+}
+
+.media-preview {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-img {
+  width: 100%;
+  height: 100%;
+}
+
+.audio-preview, .text-preview {
+  flex-direction: column;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+.audio-icon, .text-icon {
+  font-size: 48rpx;
+  margin-bottom: 10rpx;
+}
+
+.audio-info, .text-info {
+  width: 100%;
+  text-align: center;
+}
+
+.audio-name, .text-content {
+  font-size: 22rpx;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.audio-duration {
+  font-size: 20rpx;
+  color: #999;
+  margin-top: 6rpx;
+  display: block;
+}
+
+.media-remove {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background-color: rgba(255, 71, 87, 0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.media-remove text {
+  color: #fff;
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.media-add {
+  width: 200rpx;
+  height: 200rpx;
+  border: 4rpx dashed #ddd;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-icon {
+  font-size: 60rpx;
+  color: #ccc;
+  line-height: 1;
+}
+
+.add-text {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+
+.trigger-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.trigger-option {
+  width: calc(33.33% - 14rpx);
+  padding: 30rpx 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.trigger-option.active {
+  background: rgba(102, 126, 234, 0.1);
+  border-color: #667eea;
+}
+
+.trigger-icon {
+  font-size: 48rpx;
+  margin-bottom: 12rpx;
+}
+
+.trigger-label {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.trigger-option.active .trigger-label {
+  color: #667eea;
+}
+
+.trigger-config {
+  margin-top: 30rpx;
+  padding-top: 30rpx;
+  border-top: 2rpx solid #f5f5f5;
+}
+
+.location-picker {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx 30rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.location-name {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.location-placeholder {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.weather-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.weather-option {
+  width: calc(33.33% - 14rpx);
+  padding: 24rpx 16rpx;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2rpx solid transparent;
+}
+
+.weather-option.active {
+  background: rgba(102, 126, 234, 0.1);
+  border-color: #667eea;
+}
+
+.weather-icon {
+  font-size: 40rpx;
+  margin-bottom: 8rpx;
+}
+
+.weather-label {
+  font-size: 22rpx;
+  color: #666;
+}
+
+.time-range {
+  margin-top: 30rpx;
+}
+
+.time-pickers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-picker {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.time-separator {
+  font-size: 28rpx;
+  color: #999;
+  margin: 0 30rpx;
+}
+
+.steps-input {
+  display: flex;
+  align-items: center;
+}
+
+.steps-input input {
+  flex: 1;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx 30rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+.steps-unit {
+  font-size: 28rpx;
+  color: #667eea;
+  margin-left: 20rpx;
+}
+
+.submit-section {
+  padding: 30rpx 0;
+}
+
+.submit-btn {
+  margin-bottom: 20rpx;
+}
+
+.submit-btn:last-child {
+  margin-bottom: 0;
+}
+
+.action-sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.action-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #fff;
+  border-radius: 30rpx 30rpx 0 0;
+  padding: 30rpx;
+  padding-bottom: calc(30rpx + env(safe-area-inset-bottom));
+  z-index: 1001;
+}
+
+.action-sheet-header {
+  text-align: center;
+  padding-bottom: 30rpx;
+  border-bottom: 2rpx solid #f5f5f5;
+  margin-bottom: 20rpx;
+}
+
+.action-sheet-header text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.action-sheet-item {
+  padding: 30rpx;
+  text-align: center;
+  border-bottom: 2rpx solid #f5f5f5;
+}
+
+.action-sheet-item text {
+  font-size: 30rpx;
+  color: #333;
+}
+
+.action-sheet-cancel {
+  padding: 30rpx;
+  text-align: center;
+  margin-top: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+}
+
+.action-sheet-cancel text {
+  font-size: 30rpx;
+  color: #333;
+}

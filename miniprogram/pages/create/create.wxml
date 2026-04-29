@@ -1,0 +1,275 @@
+<view class="container">
+  <view class="form-section">
+    <view class="section-title">
+      <text class="icon">📝</text>
+      <text>胶囊信息</text>
+    </view>
+    
+    <view class="form-item">
+      <view class="form-label">给这份记忆起个名字</view>
+      <input 
+        class="form-input" 
+        placeholder="例如：致18岁的自己" 
+        value="{{formData.title}}"
+        bindinput="onInput" 
+        data-field="title"
+        maxlength="30"
+      />
+      <view class="char-count">{{formData.title.length}}/30</view>
+    </view>
+    
+    <view class="form-item">
+      <view class="form-label">想写给谁？</view>
+      <picker 
+        mode="selector" 
+        range="{{recipientOptions}}" 
+        value="{{recipientIndex}}"
+        bindchange="onRecipientChange"
+      >
+        <view class="picker-value">
+          {{recipientOptions[recipientIndex]}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+    
+    <view class="form-item" wx:if="{{showCustomRecipient}}">
+      <view class="form-label">收件人名字</view>
+      <input 
+        class="form-input" 
+        placeholder="例如：刚出生的孩子、远方的朋友" 
+        value="{{formData.recipient_name}}"
+        bindinput="onInput" 
+        data-field="recipient_name"
+        maxlength="20"
+      />
+    </view>
+    
+    <view class="form-item">
+      <view class="form-label">想说的话</view>
+      <textarea 
+        class="form-textarea" 
+        placeholder="把此刻的心情记录下来，留给未来的那个人..." 
+        value="{{formData.description}}"
+        bindinput="onInput" 
+        data-field="description"
+        maxlength="500"
+      />
+      <view class="char-count">{{formData.description.length}}/500</view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">
+      <text class="icon">📎</text>
+      <text>添加媒体</text>
+      <text class="section-desc">可以是一张照片、一段语音</text>
+    </view>
+    
+    <view class="media-list">
+      <view class="media-item" wx:for="{{mediaList}}" wx:key="id">
+        <view class="media-preview" wx:if="{{item.media_type === 'image'}}">
+          <image src="{{item.thumb || item.file_path}}" mode="aspectFill" class="preview-img" />
+        </view>
+        <view class="media-preview audio-preview" wx:elif="{{item.media_type === 'audio'}}">
+          <text class="audio-icon">🎵</text>
+          <view class="audio-info">
+            <text class="audio-name">{{item.file_name || '语音留言'}}</text>
+            <text class="audio-duration">{{item.duration ? item.duration + 's' : ''}}</text>
+          </view>
+        </view>
+        <view class="media-preview text-preview" wx:else>
+          <text class="text-icon">📄</text>
+          <view class="text-info">
+            <text class="text-content">{{item.content || '文字内容'}}</text>
+          </view>
+        </view>
+        <view class="media-remove" bindtap="removeMedia" data-index="{{index}}">
+          <text>×</text>
+        </view>
+      </view>
+      
+      <view class="media-add" bindtap="showAddMedia">
+        <text class="add-icon">+</text>
+        <text class="add-text">添加</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="section-title">
+      <text class="icon">⏰</text>
+      <text>解锁方式</text>
+      <text class="section-desc">选择如何唤醒这份记忆</text>
+    </view>
+    
+    <view class="trigger-options">
+      <view 
+        class="trigger-option {{selectedTrigger === 'date' ? 'active' : ''}}" 
+        bindtap="selectTrigger" 
+        data-type="date"
+      >
+        <text class="trigger-icon">📅</text>
+        <text class="trigger-label">指定日期</text>
+      </view>
+      
+      <view 
+        class="trigger-option {{selectedTrigger === 'location' ? 'active' : ''}}" 
+        bindtap="selectTrigger" 
+        data-type="location"
+      >
+        <text class="trigger-icon">📍</text>
+        <text class="trigger-label">GPS地点</text>
+      </view>
+      
+      <view 
+        class="trigger-option {{selectedTrigger === 'weather' ? 'active' : ''}}" 
+        bindtap="selectTrigger" 
+        data-type="weather"
+      >
+        <text class="trigger-icon">🌧️</text>
+        <text class="trigger-label">天气条件</text>
+      </view>
+      
+      <view 
+        class="trigger-option {{selectedTrigger === 'steps' ? 'active' : ''}}" 
+        bindtap="selectTrigger" 
+        data-type="steps"
+      >
+        <text class="trigger-icon">👣</text>
+        <text class="trigger-label">步数触发</text>
+      </view>
+      
+      <view 
+        class="trigger-option {{selectedTrigger === 'none' ? 'active' : ''}}" 
+        bindtap="selectTrigger" 
+        data-type="none"
+      >
+        <text class="trigger-icon">✨</text>
+        <text class="trigger-label">即时解锁</text>
+      </view>
+    </view>
+    
+    <view class="trigger-config" wx:if="{{selectedTrigger === 'date'}}">
+      <view class="form-label">选择解锁日期</view>
+      <picker 
+        mode="date" 
+        value="{{triggerConfig.target_date}}"
+        start="{{today}}"
+        bindchange="onDateChange"
+      >
+        <view class="picker-value">
+          {{triggerConfig.target_date || '请选择日期'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+      
+      <picker 
+        mode="time" 
+        value="{{triggerConfig.target_time}}"
+        bindchange="onTimeChange"
+        wx:if="{{triggerConfig.target_date}}"
+      >
+        <view class="picker-value mt-20">
+          {{triggerConfig.target_time || '00:00'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+    
+    <view class="trigger-config" wx:if="{{selectedTrigger === 'location'}}">
+      <view class="form-label">选择解锁地点</view>
+      <view class="location-picker" bindtap="chooseLocation">
+        <text wx:if="{{triggerConfig.location_name}}" class="location-name">{{triggerConfig.location_name}}</text>
+        <text wx:else class="location-placeholder">点击选择地点</text>
+        <text class="picker-arrow">›</text>
+      </view>
+      
+      <view class="form-item" wx:if="{{triggerConfig.location_name}}">
+        <view class="form-label">触发半径（米）</view>
+        <slider 
+          min="50" 
+          max="1000" 
+          step="50" 
+          value="{{triggerConfig.location_radius || 100}}"
+          bindchange="onRadiusChange"
+          show-value
+        />
+      </view>
+    </view>
+    
+    <view class="trigger-config" wx:if="{{selectedTrigger === 'weather'}}">
+      <view class="form-label">天气条件</view>
+      <view class="weather-options">
+        <view 
+          class="weather-option {{triggerConfig.weather_condition === item.value ? 'active' : ''}}" 
+          wx:for="{{weatherOptions}}" 
+          wx:key="value"
+          bindtap="selectWeather" 
+          data-value="{{item.value}}"
+        >
+          <text class="weather-icon">{{item.icon}}</text>
+          <text class="weather-label">{{item.label}}</text>
+        </view>
+      </view>
+      
+      <view class="time-range" wx:if="{{triggerConfig.weather_condition}}">
+        <view class="form-label">时间段（可选）</view>
+        <view class="time-pickers">
+          <picker mode="time" value="{{triggerConfig.weather_time_start || '00:00'}}" bindchange="onWeatherTimeStartChange">
+            <view class="time-picker">
+              {{triggerConfig.weather_time_start || '开始时间'}}
+            </view>
+          </picker>
+          <text class="time-separator">至</text>
+          <picker mode="time" value="{{triggerConfig.weather_time_end || '23:59'}}" bindchange="onWeatherTimeEndChange">
+            <view class="time-picker">
+              {{triggerConfig.weather_time_end || '结束时间'}}
+            </view>
+          </picker>
+        </view>
+      </view>
+    </view>
+    
+    <view class="trigger-config" wx:if="{{selectedTrigger === 'steps'}}">
+      <view class="form-label">当日微信步数达到</view>
+      <view class="steps-input">
+        <input 
+          type="number" 
+          placeholder="例如：20000" 
+          value="{{triggerConfig.steps_threshold}}"
+          bindinput="onStepsChange"
+        />
+        <text class="steps-unit">步</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="submit-section">
+    <view class="btn-primary submit-btn" bindtap="submitCapsule">
+      封存记忆 🕐
+    </view>
+    <view class="btn-secondary submit-btn" bindtap="resetForm">
+      重置
+    </view>
+  </view>
+</view>
+
+<view class="action-sheet-mask" wx:if="{{showActionSheet}}" bindtap="hideActionSheet"></view>
+<view class="action-sheet" wx:if="{{showActionSheet}}">
+  <view class="action-sheet-header">
+    <text>选择添加方式</text>
+  </view>
+  <view class="action-sheet-item" bindtap="addImage">
+    <text>📷 上传照片</text>
+  </view>
+  <view class="action-sheet-item" bindtap="startRecord">
+    <text>🎤 录制语音</text>
+  </view>
+  <view class="action-sheet-item" bindtap="addText">
+    <text>📝 添加文字</text>
+  </view>
+  <view class="action-sheet-cancel" bindtap="hideActionSheet">
+    <text>取消</text>
+  </view>
+</view>

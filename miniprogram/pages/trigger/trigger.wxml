@@ -1,0 +1,182 @@
+<view class="container">
+  <view class="header-desc">
+    <text>选择如何唤醒这份记忆</text>
+    <text class="sub-desc">可以是某个地点、某种天气、或是走了足够远的路</text>
+  </view>
+
+  <view class="trigger-types">
+    <view 
+      class="trigger-type-card {{selectedType === item.type ? 'active' : ''}}" 
+      wx:for="{{triggerTypes}}" 
+      wx:key="type"
+      bindtap="selectType" 
+      data-type="{{item.type}}"
+    >
+      <view class="card-icon">{{item.icon}}</view>
+      <view class="card-title">{{item.title}}</view>
+      <view class="card-desc">{{item.desc}}</view>
+    </view>
+  </view>
+
+  <view class="config-section" wx:if="{{selectedType}}">
+    <view class="section-title">设置条件</view>
+    
+    <view class="date-config" wx:if="{{selectedType === 'date'}}">
+      <view class="config-item">
+        <view class="config-label">解锁日期</view>
+        <picker 
+          mode="date" 
+          value="{{config.target_date}}"
+          start="{{today}}"
+          bindchange="onDateChange"
+        >
+          <view class="picker-value">
+            {{config.target_date || '请选择日期'}}
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      
+      <view class="config-item" wx:if="{{config.target_date}}">
+        <view class="config-label">解锁时间</view>
+        <picker 
+          mode="time" 
+          value="{{config.target_time || '00:00'}}"
+          bindchange="onTimeChange"
+        >
+          <view class="picker-value">
+            {{config.target_time || '00:00'}}
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="location-config" wx:if="{{selectedType === 'location'}}">
+      <view class="config-item">
+        <view class="config-label">解锁地点</view>
+        <view class="location-picker" bindtap="chooseLocation">
+          <text wx:if="{{config.location_name}}" class="location-name">{{config.location_name}}</text>
+          <text wx:else class="location-placeholder">点击选择地点</text>
+          <text class="arrow">›</text>
+        </view>
+        <view class="location-coords" wx:if="{{config.location_name}}">
+          <text>纬度: {{config.location_lat?.toFixed(6)}}</text>
+          <text>经度: {{config.location_lng?.toFixed(6)}}</text>
+        </view>
+      </view>
+      
+      <view class="config-item" wx:if="{{config.location_name}}">
+        <view class="config-label">触发半径: {{config.location_radius || 100}} 米</view>
+        <slider 
+          min="50" 
+          max="2000" 
+          step="50" 
+          value="{{config.location_radius || 100}}"
+          bindchange="onRadiusChange"
+          show-value
+          activeColor="#667eea"
+        />
+        <view class="radius-hint">
+          <text>当你进入以该地点为中心，{{config.location_radius || 100}}米范围内时，胶囊将解锁</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="weather-config" wx:if="{{selectedType === 'weather'}}">
+      <view class="config-item">
+        <view class="config-label">天气条件</view>
+        <view class="weather-options">
+          <view 
+            class="weather-option {{config.weather_condition === item.value ? 'active' : ''}}" 
+            wx:for="{{weatherOptions}}" 
+            wx:key="value"
+            bindtap="selectWeather" 
+            data-value="{{item.value}}"
+          >
+            <text class="weather-icon">{{item.icon}}</text>
+            <text class="weather-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="config-item" wx:if="{{config.weather_condition}}">
+        <view class="config-label">时间段（可选）</view>
+        <view class="time-range">
+          <picker mode="time" value="{{config.weather_time_start || '00:00'}}" bindchange="onWeatherTimeStartChange">
+            <view class="time-picker">
+              {{config.weather_time_start || '开始时间'}}
+            </view>
+          </picker>
+          <text class="separator">至</text>
+          <picker mode="time" value="{{config.weather_time_end || '23:59'}}" bindchange="onWeatherTimeEndChange">
+            <view class="time-picker">
+              {{config.weather_time_end || '结束时间'}}
+            </view>
+          </picker>
+        </view>
+        <view class="weather-hint">
+          <text>只有在指定时间段内，天气条件才会触发。留空则全天有效。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="steps-config" wx:if="{{selectedType === 'steps'}}">
+      <view class="config-item">
+        <view class="config-label">当日微信步数达到</view>
+        <view class="steps-input-wrapper">
+          <input 
+            type="number" 
+            placeholder="例如：20000" 
+            value="{{config.steps_threshold}}"
+            bindinput="onStepsChange"
+            class="steps-input"
+          />
+          <text class="steps-unit">步</text>
+        </view>
+        <view class="steps-hint">
+          <text>当你当日微信步数达到此数值时，胶囊将解锁</text>
+        </view>
+      </view>
+      
+      <view class="steps-presets">
+        <view class="preset-item" bindtap="setStepsPreset" data-steps="5000">5000步</view>
+        <view class="preset-item" bindtap="setStepsPreset" data-steps="10000">10000步</view>
+        <view class="preset-item" bindtap="setStepsPreset" data-steps="20000">20000步</view>
+        <view class="preset-item" bindtap="setStepsPreset" data-steps="30000">30000步</view>
+      </view>
+    </view>
+
+    <view class="combined-config" wx:if="{{selectedType === 'combined'}}">
+      <view class="config-item">
+        <view class="config-label">组合条件</view>
+        <view class="combined-desc">
+          <text>组合多个触发条件，只有当所有条件都满足时才解锁</text>
+        </view>
+        
+        <view class="combined-operator">
+          <text class="operator-label">条件关系：</text>
+          <view 
+            class="operator-btn {{config.combined_operator === 'AND' ? 'active' : ''}}" 
+            bindtap="setOperator" 
+            data-operator="AND"
+          >全部满足 (AND)</view>
+          <view 
+            class="operator-btn {{config.combined_operator === 'OR' ? 'active' : ''}}" 
+            bindtap="setOperator" 
+            data-operator="OR"
+          >满足其一 (OR)</view>
+        </view>
+        
+        <view class="combined-hint">
+          <text>组合条件功能较为复杂，请联系开发者获取更多帮助</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="action-section" wx:if="{{selectedType}}">
+    <view class="btn-primary" bindtap="saveTrigger">保存设置</view>
+    <view class="btn-secondary" bindtap="resetConfig">重置</view>
+  </view>
+</view>
