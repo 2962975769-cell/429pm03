@@ -1,0 +1,59 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/create/create",
+    "pages/capsule/capsule",
+    "pages/profile/profile",
+    "pages/trigger/trigger"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#667eea",
+    "navigationBarTitleText": "回声胶囊",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#667eea",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "时光胶囊",
+        "iconPath": "assets/icons/capsule.png",
+        "selectedIconPath": "assets/icons/capsule-active.png"
+      },
+      {
+        "pagePath": "pages/create/create",
+        "text": "封存记忆",
+        "iconPath": "assets/icons/create.png",
+        "selectedIconPath": "assets/icons/create-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/icons/profile.png",
+        "selectedIconPath": "assets/icons/profile-active.png"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "您的位置信息将用于触发基于地点的胶囊解锁"
+    },
+    "scope.record": {
+      "desc": "用于录制语音留言存入时光胶囊"
+    },
+    "scope.writePhotosAlbum": {
+      "desc": "用于保存照片到时光胶囊"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "chooseLocation",
+    "choosePoi"
+  ],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
